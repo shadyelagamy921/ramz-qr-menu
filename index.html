@@ -593,10 +593,12 @@ function renderTabs() {
 function tabsEdges() {
   const ul = $("#tabs");
   const r = ul.getBoundingClientRect();
-  const first = ul.firstElementChild, last = ul.lastElementChild;
+  const kids = [...ul.children];
+  if (!kids.length) return { left: false, right: false };
+  const boxes = kids.map(k => k.getBoundingClientRect());
   return {
-    left: !!(first && first.getBoundingClientRect().left < r.left - 1),
-    right: !!(last && last.getBoundingClientRect().right > r.right + 1)
+    left: Math.min(...boxes.map(b => b.left)) < r.left - 1,
+    right: Math.max(...boxes.map(b => b.right)) > r.right + 1
   };
 }
 function syncTabs() {

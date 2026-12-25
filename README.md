@@ -6,6 +6,8 @@
 - `tables.html`: صفحة طباعة أكواد الترابيزات (A4، ستة كروت في الصفحة).
 - `admin.html`: لوحة تعديل المنيو لصاحب الكافيه. بتشتغل في المتصفح بس، وبتحفظ ملف `menu-config.json` اللي المنيو بيقراه.
 - `menu-config.json`: ملف التعديلات. مش بيتعمل إلا لما تحفظه من لوحة الإدارة، ولازم يترفع جنب `index.html`.
+- `assets/img/`: صورة لكل صنف (webp، 300×450). المنيو بيقراها من لينك كامل في خانة `img` جوه كل صنف.
+- `CREDITS.md`: مصدر كل صورة وترخيصها.
 - `README.md`: الملف ده.
 
 كل بيانات الكافيه الافتراضية في بلوك `CFG` أول `index.html`، ومتعلّق عليه بالعربي. لو فيه `menu-config.json` على الموقع، بياناته بتتغلب على اللي في `CFG`.
@@ -39,6 +41,11 @@
    - `services`: أزرار الخدمة على الترابيزة (القسم 2 تحت).
    - `upsell`: اقتراحات "ضيف معاه" في السلة (القسم 2 تحت).
 3. المنيو: إما تعدّل قائمة `items` في الكود، أو تعدّل من لوحة الإدارة، أو تربط Google Sheet (القسم 3).
+   - كل صنف ليه صورة في `img`، ولازم تكون لينك كامل يبدأ بـ `https://` (زي `https://USERNAME.github.io/qr-menu/assets/img/esp.webp`).
+     لو الخانة فاضية، الصنف بيرجع لأيقونة القسم بدل الصورة.
+   - الصور الحالية أمثلة من Pexels وWikimedia Commons، مصدرها وترخيصها في `CREDITS.md`.
+     صور Pexels مش محتاجة ذكر، والصورتين بتوع بسبوسة وأم علي ترخيصهم CC BY-SA ولازم يتذكر مصورهم.
+   - عايز صورة تانية؟ بدّل الملف في `assets/img` بنفس الاسم والمقاس (300×450 webp) وهتظهر على طول.
 4. افتح `tables.html`، اكتب عدد الترابيزات واسم الكافيه ورابط المنيو، واطبع (من المتصفح: Ctrl+P أو قائمة المشاركة على الموبايل).
 5. اختبار قبل التسليم: افتح الرابط بـ `?table=3` من موبايلك، ضيف صنفين، ابعت الطلب، واتأكد إن الرسالة وصلت على واتساب الكافيه وفيها رقم الترابيزة والأصناف والإجمالي. وجرب زرار "اطلب الحساب" كمان.
 6. غيّر `demoBanner` لـ `false` وارفع الملف تاني.
@@ -197,7 +204,7 @@
 
 **What it is:** a QR menu for cafes and restaurants. Each table has a QR code that opens the menu on the customer's phone. The customer picks items and sends the order to the cafe's WhatsApp, with the table number, items, add-ons, notes and total already written. Table buttons (call waiter, water, card, ask for the bill with a payment choice) open WhatsApp with a short message. The cart suggests add-on items ("pairs with" and category rules).
 
-**Files:** `index.html` (the menu), `tables.html` (printable table QR codes, A4), `admin.html` (browser-only menu editor), `menu-config.json` (saved by the admin and uploaded next to index.html), this README.
+**Files:** `index.html` (the menu), `tables.html` (printable table QR codes, A4), `admin.html` (browser-only menu editor), `menu-config.json` (saved by the admin and uploaded next to index.html), `assets/img/` (one 300×450 webp photo per item, credited in `CREDITS.md`), this README.
 
 **Deploy (once):** create a public GitHub repository, upload `index.html`, `tables.html` and `admin.html`, then Settings > Pages > Deploy from a branch > `main` / root. The menu is at `https://USERNAME.github.io/qr-menu/`, a table link is `...?table=5`, and the editor is at `.../admin.html` (not linked from the menu).
 

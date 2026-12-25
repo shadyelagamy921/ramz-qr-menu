@@ -8,19 +8,19 @@ All photos allow commercial use. Files in `assets/img/` are 300×450 webp deriva
 | الصنف | Item | المصدر | Source | الترخيص | Licence |
 | --- | --- | --- | --- | --- | --- |
 | إسبريسو | Espresso | Pexels 5461662 | https://images.pexels.com/photos/5461662/pexels-photo-5461662.jpeg | Pexels Licence | free for commercial use, no attribution required |
-| أمريكانو | Americano | Pexels 37241946 | https://images.pexels.com/photos/37241946/pexels-photo-37241946.jpeg | Pexels Licence | free for commercial use, no attribution required |
+| أمريكانو | Americano | Pexels 23428065 | https://images.pexels.com/photos/23428065/pexels-photo-23428065.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | كابتشينو | Cappuccino | Pexels 5211567 | https://images.pexels.com/photos/5211567/pexels-photo-5211567.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | لاتيه | Latte | Pexels 9740103 | https://images.pexels.com/photos/9740103/pexels-photo-9740103.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | موكا | Mocha | Pexels 9823577 | https://images.pexels.com/photos/9823577/pexels-photo-9823577.jpeg | Pexels Licence | free for commercial use, no attribution required |
-| قهوة تركي | Turkish coffee | Pexels 41298819 | https://images.pexels.com/photos/41298819/pexels-photo-41298819.jpeg | Pexels Licence | free for commercial use, no attribution required |
-| شاي كرك | Karak tea | Pexels 5946614 | https://images.pexels.com/photos/5946614/pexels-photo-5946614.jpeg | Pexels Licence | free for commercial use, no attribution required |
-| شاي بالنعناع | Mint tea | Pexels 36157389 | https://images.pexels.com/photos/36157389/pexels-photo-36157389.jpeg | Pexels Licence | free for commercial use, no attribution required |
+| قهوة تركي | Turkish coffee | Pexels 36064684 | https://images.pexels.com/photos/36064684/pexels-photo-36064684.jpeg | Pexels Licence | free for commercial use, no attribution required |
+| شاي كرك | Karak tea | Pexels 29650995 | https://images.pexels.com/photos/29650995/pexels-photo-29650995.jpeg | Pexels Licence | free for commercial use, no attribution required |
+| شاي بالنعناع | Mint tea | Pexels 1417945 | https://images.pexels.com/photos/1417945/pexels-photo-1417945.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | لاتيه مثلج | Iced latte | Pexels 20220698 | https://images.pexels.com/photos/20220698/pexels-photo-20220698.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | كولد برو | Cold brew | Pexels 18997241 | https://images.pexels.com/photos/18997241/pexels-photo-18997241.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | ليموناضة بالنعناع | Mint lemonade | Pexels 5472299 | https://images.pexels.com/photos/5472299/pexels-photo-5472299.jpeg | Pexels Licence | free for commercial use, no attribution required |
-| سموذي مانجو | Mango smoothie | Pexels 10047619 | https://images.pexels.com/photos/10047619/pexels-photo-10047619.jpeg | Pexels Licence | free for commercial use, no attribution required |
-| شاي خوخ مثلج | Iced peach tea | Pexels 32791422 | https://images.pexels.com/photos/32791422/pexels-photo-32791422.jpeg | Pexels Licence | free for commercial use, no attribution required |
-| مياه معدنية | Still water | Pexels 15716417 | https://images.pexels.com/photos/15716417/pexels-photo-15716417.jpeg | Pexels Licence | free for commercial use, no attribution required |
+| سموذي مانجو | Mango smoothie | Pexels 5817624 | https://images.pexels.com/photos/5817624/pexels-photo-5817624.jpeg | Pexels Licence | free for commercial use, no attribution required |
+| شاي خوخ مثلج | Iced peach tea | Pexels 4731076 | https://images.pexels.com/photos/4731076/pexels-photo-4731076.jpeg | Pexels Licence | free for commercial use, no attribution required |
+| مياه معدنية | Still water | Pexels 9996342 | https://images.pexels.com/photos/9996342/pexels-photo-9996342.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | براوني شوكولاتة | Chocolate brownie | Pexels 25639472 | https://images.pexels.com/photos/25639472/pexels-photo-25639472.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | تشيز كيك | Cheesecake | Pexels 33853813 | https://images.pexels.com/photos/33853813/pexels-photo-33853813.jpeg | Pexels Licence | free for commercial use, no attribution required |
 | بسبوسة | Basbousa | Pexels 29012090 | https://images.pexels.com/photos/29012090/pexels-photo-29012090.jpeg | Pexels Licence | free for commercial use, no attribution required |

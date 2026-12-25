@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="hyv-type" content="tool">
+<meta name="hyv-layout" content="document">
+<meta name="hyv-look" content="own">
+<meta name="color-scheme" content="light dark">
+<title>منيو QR لوحة الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Owner's menu editor. Runs in the browser only: nothing is sent anywhere.
+   Mobile first (390px); a card per section; the items list is the long part. */
+:root {
+  --bg: #f6efe4; --surface: #fffaf2; --ink: #2a1c13; --muted: #6b5949; --line: #e0d1bb; --field: #ffffff;
+  --accent: #b84a1c; --on-accent: #fffaf2; --roast: #3d2516; --bad: #9b2c2c; --ok: #2f6b3a; --chip: #f1e2cc;
+  --font-text: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: "Reem Kufi", "Noto Kufi Arabic", system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-mode="dark"] {
+  --bg: #1a120c; --surface: #26190f; --ink: #f4ebe1; --muted: #c9b8a6; --line: #4a3626; --field: #1f150d;
+  --accent: #e0703c; --on-accent: #1a120c; --roast: #5a3a22; --bad: #f08a8a; --ok: #8fd19e; --chip: #3a2818;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 16px; line-height: 1.5; }
+body { min-height: 100vh; overflow-x: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.25; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--roast); color: #fffaf2; }
+.top h1 { font-size: 1.125rem; }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.tools button { min-height: 36px; padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(255, 250, 242, .45); background: transparent; color: #fffaf2; font-size: .875rem; }
+main { max-width: 680px; margin: 0 auto; padding: 12px 12px 60px; display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.card > h2 { font-size: 1.1875rem; margin-bottom: 4px; }
+.hint { margin: 0 0 10px; color: var(--muted); font-size: .9375rem; }
+.note { border: 1px dashed var(--accent); border-radius: 12px; padding: 10px 12px; font-size: .9375rem; background: var(--surface); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.f { display: grid; gap: 4px; margin-top: 10px; min-width: 0; }
+.f > span, .lbl { font-size: .875rem; color: var(--muted); }
+.f input, .f select, .f textarea, .it input, .it select, .it textarea, .cat input {
+  width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink); }
+.f textarea { min-height: 70px; }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.check { display: flex; gap: 10px; align-items: center; margin-top: 10px; min-height: 36px; }
+.colorRow { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; }
+.colorRow input[type="color"] { width: 56px; height: 44px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+.btn { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-weight: 600; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--bad); }
+.btn.small { min-height: 36px; padding: 4px 10px; font-size: .875rem; font-weight: 500; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar .btn { flex: 1 1 auto; }
+.status { min-height: 1.5em; margin: 10px 0 0; font-size: .9375rem; color: var(--ok); }
+.errs { border: 1px solid var(--bad); border-radius: 12px; padding: 10px 12px; color: var(--bad); font-size: .9375rem; background: var(--surface); }
+.errs ul { margin: 0; padding-inline-start: 18px; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.jump a { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-size: .875rem; background: var(--surface); }
+.svcrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.svcrow:last-child { border-bottom: 0; }
+.paysel { display: flex; flex-wrap: wrap; gap: 14px; }
+.paysel label { display: flex; gap: 6px; align-items: center; }
+.catrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: end; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.catrow:last-child { border-bottom: 0; }
+.cat .f { margin-top: 0; }
+.search { margin-top: 10px; }
+.it { border: 1px solid var(--line); border-radius: 14px; margin-top: 10px; background: var(--surface); }
+.it > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: flex; gap: 8px; justify-content: space-between; align-items: center; min-height: 48px; }
+.it > summary::-webkit-details-marker { display: none; }
+.it > summary .nm { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.it > summary .pr { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.it > summary .tag { font-size: .75rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 6px; margin-inline-start: 4px; white-space: nowrap; }
+.itbody { padding: 0 12px 12px; }
+.itbody .f { margin-top: 8px; }
+.sub { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.sub h3 { font-size: 1rem; margin-bottom: 4px; }
+.optrow { display: grid; grid-template-columns: 1fr 1fr 84px auto; gap: 6px; margin-top: 6px; align-items: center; }
+.optrow input { min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink); width: 100%; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { min-height: 36px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); font-size: .875rem; max-width: 100%; overflow-wrap: anywhere; text-align: start; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.gate { max-width: 420px; margin: 40px auto 0; }
+.gate .f input { font-size: 1.25rem; letter-spacing: .2em; text-align: center; }
+.err { color: var(--bad); min-height: 1.4em; margin: 8px 0 0; font-size: .9375rem; }
+.muted { color: var(--muted); font-size: .9375rem; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>لوحة الإدارة</h1>
+  <div class="tools">
+    <a class="tools-link" id="previewLink" href="index.html" target="_blank" rel="noopener" style="color:#fffaf2;align-self:center;font-size:.875rem">المعاينة</a>
+    <button type="button" id="langBtn">EN</button>
+    <button type="button" id="themeBtn">داكن</button>
+    <button type="button" id="lockBtn" hidden>اقفل</button>
+  </div>
+</header>
+
+<main>
+  <section class="card gate" id="gate" hidden>
+    <h2 id="gateTitle"></h2>
+    <p class="hint" id="gateTxt"></p>
+    <form id="gateForm" autocomplete="off">
+      <label class="f"><span id="pinLbl">الرقم السري</span><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+      <p class="err" id="gateErr"></p>
+      <div class="bar"><button class="btn primary" type="submit" id="gateBtn">دخول</button></div>
+    </form>
+    <div class="bar" style="margin-top:10px"><button class="btn ghost small" type="button" id="pinReset" hidden>نسيت الرقم؟ امسح الرقم وابدأ من جديد</button></div>
+    <p class="muted" style="margin-top:12px" id="gateNote"></p>
+  </section>
+
+  <div id="app" hidden style="display:grid;gap:12px">
+    <section class="card">
+      <h2 id="t_top"></h2>
+      <p class="hint" id="t_topHint"></p>
+      <div class="bar">
+        <button class="btn primary" type="button" id="exportBtn"></button>
+        <button class="btn" type="button" id="importBtn"></button>
+        <button class="btn" type="button" id="loadSiteBtn"></button>
+        <button class="btn ghost danger" type="button" id="resetBtn"></button>
+      </div>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+      <p class="status" id="status" role="status"></p>
+      <div class="errs" id="errs" hidden></div>
+    </section>
+
+    <nav class="jump" id="jump"></nav>
+
+    <section class="card" id="secInfo"></section>
+    <section class="card" id="secColors"></section>
+    <section class="card" id="secServices"></section>
+    <section class="card" id="secCats"></section>
+    <section class="card" id="secItems">
+      <h2 id="t_items"></h2>
+      <p class="hint" id="t_itemsHint"></p>
+      <div class="bar"><button class="btn primary" type="button" data-act="add-item" id="addItemBtn"></button></div>
+      <label class="f search"><span id="t_search"></span><input id="q" type="search"></label>
+      <div id="items"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* The default menu. It is the same as the built-in menu in index.html, so the first save matches the live page. */
+const DEFAULT = {
+  "name": "كيو آر كافيه",
+  "nameEn": "QR Coffee",
+  "logoText": "QR",
+  "whatsapp": "201228050845",
+  "currency": {
+    "ar": "ج.م",
+    "en": "EGP"
+  },
+  "hours": {
+    "ar": "كل يوم من ١٠ الصبح لحد ١٢ بالليل",
+    "en": "Daily 10am to midnight"
+  },
+  "address": {
+    "ar": "[العنوان هنا]",
+    "en": "[Address here]"
+  },
+  "social": {
+    "instagram": "",
+    "facebook": ""
+  },
+  "deliveryFee": 15,
+  "tables": 12,
+  "brand": {
+    "accent": "#b84a1c",
+    "roast": "#3d2516"
+  },
+  "demoBanner": true,
+  "menuSheetUrl": "",
+  "services": {
+    "onlyAtTable": true,
+    "cooldownSec": 60,
+    "waiter": {
+      "on": true
+    },
+    "water": {
+      "on": true
+    },
+    "card": {
+      "on": true
+    },
+    "bill": {
+      "on": true,
+      "pay": [
+        "cash",
+        "card",
+        "wallet"
+      ]
+    }
+  },
+  "upsell": {
+    "max": 3,
+    "rules": [
+      {
+        "ifCat": "hot",
+        "suggestCat": "dessert"
+      },
+      {
+        "ifCat": "cold",
+        "suggestCat": "dessert"
+      },
+      {
+        "ifCat": "food",
+        "suggestCat": "cold"
+      },
+      {
+        "ifCat": "dessert",
+        "suggestCat": "hot"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "hot",
+      "ar": "مشروبات ساخنة",
+      "en": "Hot drinks"
+    },
+    {
+      "id": "cold",
+      "ar": "مشروبات باردة",
+      "en": "Cold drinks"
+    },
+    {
+      "id": "dessert",
+      "ar": "حلويات",
+      "en": "Desserts"
+    },
+    {
+      "id": "food",
+      "ar": "أكل",
+      "en": "Food"
+    }
+  ],
+  "items": [
+    {
+      "id": "esp",
+      "cat": "hot",
+      "ar": "إسبريسو",
+      "en": "Espresso",
+      "dAr": "شوت قهوة مركزة",
+      "dEn": "A concentrated shot",
+      "price": 45
+    },
+    {
+      "id": "amer",
+      "cat": "hot",
+      "ar": "أمريكانو",
+      "en": "Americano",
+      "dAr": "إسبريسو مع ماء سخن",
+      "dEn": "Espresso with hot water",
+      "price": 50
+    },
+    {
+      "id": "cap",
+      "cat": "hot",
+      "ar": "كابتشينو",
+      "en": "Cappuccino",
+      "dAr": "إسبريسو ولبن مبخر ورغوة",
+      "dEn": "Espresso, steamed milk, foam",
+      "price": 65,
+      "popular": true,
+      "pairsWith": [
+        "brownie",
+        "basbousa"
+      ],
+      "sizes": [
+        {
+          "ar": "صغير",
+          "en": "Small",
+          "price": 0
+        },
+        {
+          "ar": "وسط",
+          "en": "Medium",
+          "price": 10
+        },
+        {
+          "ar": "كبير",
+          "en": "Large",
+          "price": 20
+        }
+      ],
+      "addons": [
+        {
+          "ar": "شوت قهوة إضافي",
+          "en": "Extra shot",
+          "price": 15
+        },
+        {
+          "ar": "حليب شوفان",
+          "en": "Oat milk",
+          "price": 20
+        },
+        {
+          "ar": "فانيليا",
+          "en": "Vanilla",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "latte",
+      "cat": "hot",
+      "ar": "لاتيه",
+      "en": "Latte",
+      "dAr": "لبن ناعم وإسبريسو",
+      "dEn": "Smooth milk and espresso",
+      "price": 70,
+      "pairsWith": [
+        "cheesecake",
+        "brownie"
+      ],
+      "sizes": [
+        {
+          "ar": "صغير",
+          "en": "Small",
+          "price": 0
+        },
+        {
+          "ar": "وسط",
+          "en": "Medium",
+          "price": 10
+        },
+        {
+          "ar": "كبير",
+          "en": "Large",
+          "price": 20
+        }
+      ],
+      "addons": [
+        {
+          "ar": "شوت قهوة إضافي",
+          "en": "Extra shot",
+          "price": 15
+        },
+        {
+          "ar": "فانيليا",
+          "en": "Vanilla",
+          "price": 10
+        },
+        {
+          "ar": "كراميل",
+          "en": "Caramel",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "mocha",
+      "cat": "hot",
+      "ar": "موكا",
+      "en": "Mocha",
+      "dAr": "شوكولاتة وإسبريسو ولبن",
+      "dEn": "Chocolate, espresso and milk",
+      "price": 75,
+      "addons": [
+        {
+          "ar": "كريمة",
+          "en": "Whipped cream",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "turk",
+      "cat": "hot",
+      "ar": "قهوة تركي",
+      "en": "Turkish coffee",
+      "dAr": "مقلية على الهادي",
+      "dEn": "Slow-cooked on low heat",
+      "price": 40,
+      "pairsWith": [
+        "basbousa",
+        "umali"
+      ],
+      "sizes": [
+        {
+          "ar": "سادة",
+          "en": "Plain",
+          "price": 0
+        },
+        {
+          "ar": "وسط",
+          "en": "Medium sugar",
+          "price": 0
+        },
+        {
+          "ar": "مظبوط",
+          "en": "Sweet",
+          "price": 0
+        }
+      ]
+    },
+    {
+      "id": "karak",
+      "cat": "hot",
+      "ar": "شاي كرك",
+      "en": "Karak tea",
+      "dAr": "شاي بالحليب والهيل",
+      "dEn": "Tea with milk and cardamom",
+      "price": 35,
+      "pairsWith": [
+        "basbousa",
+        "cheesetoast"
+      ]
+    },
+    {
+      "id": "mint",
+      "cat": "hot",
+      "ar": "شاي بالنعناع",
+      "en": "Mint tea",
+      "dAr": "نعناع طازة",
+      "dEn": "Fresh mint",
+      "price": 30
+    },
+    {
+      "id": "iced",
+      "cat": "cold",
+      "ar": "لاتيه مثلج",
+      "en": "Iced latte",
+      "dAr": "لاتيه بالتلج",
+      "dEn": "Latte over ice",
+      "price": 75,
+      "pairsWith": [
+        "brownie",
+        "cheesecake"
+      ],
+      "addons": [
+        {
+          "ar": "شوت قهوة إضافي",
+          "en": "Extra shot",
+          "price": 15
+        },
+        {
+          "ar": "فانيليا",
+          "en": "Vanilla",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "cold",
+      "cat": "cold",
+      "ar": "كولد برو",
+      "en": "Cold brew",
+      "dAr": "قهوة باردة بطعم ناعم",
+      "dEn": "Smooth cold coffee",
+      "price": 80
+    },
+    {
+      "id": "lemon",
+      "cat": "cold",
+      "ar": "ليموناضة بالنعناع",
+      "en": "Mint lemonade",
+      "dAr": "ليمون طازة ونعناع",
+      "dEn": "Fresh lemon and mint",
+      "price": 55,
+      "pairsWith": [
+        "chsand",
+        "fries"
+      ],
+      "sizes": [
+        {
+          "ar": "وسط",
+          "en": "Medium",
+          "price": 0
+        },
+        {
+          "ar": "كبير",
+          "en": "Large",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "mango",
+      "cat": "cold",
+      "ar": "سموذي مانجو",
+      "en": "Mango smoothie",
+      "dAr": "مانجو وزبادي",
+      "dEn": "Mango and yoghurt",
+      "price": 85,
+      "soldOut": true
+    },
+    {
+      "id": "peach",
+      "cat": "cold",
+      "ar": "شاي خوخ مثلج",
+      "en": "Iced peach tea",
+      "dAr": "شاي خوخ بالتلج",
+      "dEn": "Peach tea over ice",
+      "price": 50,
+      "popular": true
+    },
+    {
+      "id": "water",
+      "cat": "cold",
+      "ar": "مياه معدنية",
+      "en": "Still water",
+      "dAr": "زجاجة صغيرة",
+      "dEn": "Small bottle",
+      "price": 15
+    },
+    {
+      "id": "brownie",
+      "cat": "dessert",
+      "ar": "براوني شوكولاتة",
+      "en": "Chocolate brownie",
+      "dAr": "براوني دافي مع شوكولاتة",
+      "dEn": "Warm chocolate brownie",
+      "price": 70,
+      "popular": true
+    },
+    {
+      "id": "cheesecake",
+      "cat": "dessert",
+      "ar": "تشيز كيك",
+      "en": "Cheesecake",
+      "dAr": "تشيز كيك بالقشطة",
+      "dEn": "Creamy cheesecake",
+      "price": 90,
+      "addons": [
+        {
+          "ar": "صوص توت",
+          "en": "Berry sauce",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "basbousa",
+      "cat": "dessert",
+      "ar": "بسبوسة",
+      "en": "Basbousa",
+      "dAr": "سميد بالقطر والجوز",
+      "dEn": "Semolina cake in syrup",
+      "price": 45
+    },
+    {
+      "id": "umali",
+      "cat": "dessert",
+      "ar": "أم علي",
+      "en": "Om Ali",
+      "dAr": "عيش وقشطة ومكسرات",
+      "dEn": "Bread pudding with cream and nuts",
+      "price": 65
+    },
+    {
+      "id": "club",
+      "cat": "food",
+      "ar": "كلوب ساندوتش",
+      "en": "Club sandwich",
+      "dAr": "فراخ وبيض وخس وطماطم",
+      "dEn": "Chicken, egg, lettuce, tomato",
+      "price": 110,
+      "pairsWith": [
+        "fries",
+        "water"
+      ]
+    },
+    {
+      "id": "chsand",
+      "cat": "food",
+      "ar": "ساندوتش فراخ",
+      "en": "Chicken sandwich",
+      "dAr": "فراخ متبلة مع خس وصوص",
+      "dEn": "Seasoned chicken with lettuce and sauce",
+      "price": 95,
+      "popular": true,
+      "pairsWith": [
+        "fries",
+        "lemon"
+      ],
+      "addons": [
+        {
+          "ar": "جبنة إضافية",
+          "en": "Extra cheese",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "cheesetoast",
+      "cat": "food",
+      "ar": "توست جبنة",
+      "en": "Cheese toast",
+      "dAr": "توست بالجبنة الرومي",
+      "dEn": "Toast with cheese",
+      "price": 60,
+      "pairsWith": [
+        "mint",
+        "karak"
+      ]
+    },
+    {
+      "id": "shakshuka",
+      "cat": "food",
+      "ar": "شكشوكة",
+      "en": "Shakshuka",
+      "dAr": "بيض وصلصة طماطم وفلفل",
+      "dEn": "Eggs in tomato and pepper sauce",
+      "price": 120,
+      "pairsWith": [
+        "karak",
+        "mint"
+      ]
+    },
+    {
+      "id": "pasta",
+      "cat": "food",
+      "ar": "مكرونة بالفراخ",
+      "en": "Chicken pasta",
+      "dAr": "مكرونة بصوص كريمي",
+      "dEn": "Pasta in creamy sauce",
+      "price": 115,
+      "pairsWith": [
+        "lemon",
+        "water"
+      ]
+    },
+    {
+      "id": "fries",
+      "cat": "food",
+      "ar": "بطاطس",
+      "en": "French fries",
+      "dAr": "بطاطس مقرمشة",
+      "dEn": "Crispy fries",
+      "price": 40,
+      "addons": [
+        {
+          "ar": "صوص",
+          "en": "Sauce",
+          "price": 5
+        }
+      ]
+    }
+  ]
+};
+
+const KEY = "qrmenu-admin-draft-v1", PIN_KEY = "qrmenu-admin-pin", OK_KEY = "qrmenu-admin-ok";
+const SVC = ["waiter", "water", "card", "bill"];
+const PAYS = ["cash", "card", "wallet"];
+const HEXC = /^#[0-9a-f]{6}$/i;
+const IDRE = /^[A-Za-z0-9_-]{1,40}$/;
+const S = { lang: "ar", draft: null, q: "", open: new Set(), gateMode: "" };
+
+const tx = (ar, en) => (S.lang === "en" ? en : ar);
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const str = v => (v == null ? "" : String(v)).trim();
+const numOr = (v, d) => { const n = Number(v); return v !== "" && v != null && Number.isFinite(n) ? n : d; };
+const pinHash = s => { let h = 5381; for (const c of "qrmenu:" + s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(16); };
+const getPath = (o, p) => p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o);
+function setPath(o, p, v) { const k = p.split("."), last = k.pop(); const t = k.reduce((a, x) => a[x], o); t[last] = v; }
+
+/* ---------- draft: load, save, convert ---------- */
+function fromFile(src) {
+  if (!src || typeof src !== "object" || Array.isArray(src)) throw new Error("bad");
+  const d = clone(DEFAULT);
+  ["name", "nameEn", "logoText", "whatsapp", "deliveryFee", "tables", "demoBanner"].forEach(k => { if (src[k] !== undefined) d[k] = src[k]; });
+  ["currency", "hours", "address", "social", "brand"].forEach(k => {
+    if (src[k] && typeof src[k] === "object" && !Array.isArray(src[k])) d[k] = Object.assign({}, d[k], src[k]);
+  });
+  if (src.services && typeof src.services === "object") {
+    SVC.forEach(k => { d.services[k] = Object.assign({}, DEFAULT.services[k], src.services[k] || {}); });
+    d.services.onlyAtTable = src.services.onlyAtTable !== false;
+    d.services.cooldownSec = numOr(src.services.cooldownSec, 60);
+    d.services.bill.pay = Array.isArray(d.services.bill.pay) ? d.services.bill.pay.filter(p => PAYS.includes(p)) : PAYS.slice();
+  }
+  if (src.upsell && typeof src.upsell === "object") d.upsell = Object.assign({}, DEFAULT.upsell, src.upsell);
+  if (Array.isArray(src.categories)) d.categories = src.categories.map(c => ({ id: str(c.id), ar: str(c.ar), en: str(c.en) }));
+  if (Array.isArray(src.items)) d.items = src.items.map(x => ({
+    id: str(x.id), cat: str(x.cat), ar: str(x.ar), en: str(x.en), dAr: str(x.dAr), dEn: str(x.dEn),
+    price: x.price === "" || x.price == null ? "" : Number(x.price), img: str(x.img),
+    popular: !!x.popular, soldOut: !!x.soldOut,
+    pairsWith: Array.isArray(x.pairsWith) ? x.pairsWith.map(String) : [],
+    sizes: Array.isArray(x.sizes) ? x.sizes.map(optRow) : [],
+    addons: Array.isArray(x.addons) ? x.addons.map(optRow) : []
+  }));
+  return d;
+}
+const optRow = o => ({ ar: str(o && o.ar), en: str(o && o.en), price: o && o.price !== undefined ? Number(o.price) : 0 });
+
+/* Turns the draft into the menu-config.json shape that index.html reads. */
+function toConfig(d) {
+  const ids = new Set(d.items.map(i => str(i.id)));
+  const opts = a => a.filter(o => str(o.ar) || str(o.en)).map(o => ({ ar: str(o.ar) || str(o.en), en: str(o.en) || str(o.ar), price: numOr(o.price, 0) }));
+  const svc = {};
+  SVC.forEach(k => { svc[k] = { on: !!d.services[k].on }; });
+  svc.onlyAtTable = !!d.services.onlyAtTable;
+  svc.cooldownSec = Math.max(0, numOr(d.services.cooldownSec, 60));
+  svc.bill.pay = PAYS.filter(p => d.services.bill.pay.includes(p));
+  const cfg = {
+    name: str(d.name), nameEn: str(d.nameEn) || str(d.name), logoText: str(d.logoText),
+    whatsapp: str(d.whatsapp).replace(/\D/g, ""),
+    currency: { ar: str(d.currency.ar), en: str(d.currency.en) },
+    hours: { ar: str(d.hours.ar), en: str(d.hours.en) },
+    address: { ar: str(d.address.ar), en: str(d.address.en) },
+    social: Object.fromEntries(Object.entries(d.social).map(([k, v]) => [k, str(v)])),
+    deliveryFee: Math.max(0, numOr(d.deliveryFee, 0)),
+    tables: parseInt(d.tables, 10),
+    brand: { accent: d.brand.accent, roast: d.brand.roast },
+    demoBanner: !!d.demoBanner,
+    services: svc,
+    upsell: { max: Math.max(1, numOr(d.upsell.max, 3)), rules: (d.upsell.rules || []).filter(r => r.ifCat && r.suggestCat).map(r => ({ ifCat: r.ifCat, suggestCat: r.suggestCat })) },
+    categories: d.categories.map(c => ({ id: str(c.id), ar: str(c.ar), en: str(c.en) || str(c.ar) })),
+    items: d.items.map(i => {
+      const o = { id: str(i.id), cat: str(i.cat), ar: str(i.ar), en: str(i.en) || str(i.ar), price: Number(i.price) };
+      if (str(i.dAr)) o.dAr = str(i.dAr);
+      if (str(i.dEn)) o.dEn = str(i.dEn);
+      if (str(i.img)) o.img = str(i.img);
+      if (i.popular) o.popular = true;
+      if (i.soldOut) o.soldOut = true;
+      const pw = (i.pairsWith || []).filter(p => p !== i.id && ids.has(p));
+      if (pw.length) o.pairsWith = pw;
+      const sz = opts(i.sizes || []), ad = opts(i.addons || []);
+      if (sz.length) o.sizes = sz;
+      if (ad.length) o.addons = ad;
+      return o;
+    })
+  };
+  return cfg;
+}
+
+/* Returns a list of messages in the current language. Empty list means the file can be saved. */
+function check(d) {
+  const e = [];
+  const ok = (c, m) => { if (!c) e.push(m); };
+  ok(str(d.name), tx("اسم الكافيه مطلوب", "Cafe name is required"));
+  const wa = str(d.whatsapp).replace(/\D/g, "");
+  ok(wa.length >= 8 && wa.length <= 15, tx("رقم الواتساب لازم يكون أرقام بس، مع كود الدولة (مثال 2010...)", "WhatsApp number must be digits with country code"));
+  const tb = parseInt(d.tables, 10);
+  ok(Number.isInteger(tb) && tb >= 1 && tb <= 999, tx("عدد الترابيزات لازم يكون رقم من 1 لحد 999", "Tables must be 1 to 999"));
+  ok(d.deliveryFee === "" || Number(d.deliveryFee) >= 0, tx("سعر التوصيل لازم يكون رقم 0 أو أكتر", "Delivery fee must be 0 or more"));
+  ok(HEXC.test(d.brand.accent) && HEXC.test(d.brand.roast), tx("ألوان الهوية لازم تكون بالشكل #rrggbb", "Brand colours must look like #rrggbb"));
+  ok(!d.services.bill.on || d.services.bill.pay.length, tx("اختار طريقة دفع واحدة على الأقل لاطلب الحساب", "Pick at least one payment method for the bill button"));
+  const cids = new Set();
+  d.categories.forEach((c, n) => {
+    const name = str(c.id) || ("#" + (n + 1));
+    ok(IDRE.test(str(c.id)), tx(`القسم ${name}: الكود لازم يكون حروف إنجليزي أو أرقام أو - أو _`, `Category ${name}: id must be English letters, numbers, - or _`));
+    ok(!cids.has(str(c.id)), tx(`القسم ${name}: الكود مكرر`, `Category ${name}: duplicate id`));
+    ok(str(c.ar), tx(`القسم ${name}: اكتب الاسم بالعربي`, `Category ${name}: Arabic name missing`));
+    cids.add(str(c.id));
+  });
+  const ids = new Set();
+  d.items.forEach((it, n) => {
+    const name = str(it.ar) || str(it.en) || ("#" + (n + 1));
+    ok(IDRE.test(str(it.id)), tx(`الصنف ${name}: الكود لازم يكون حروف إنجليزي أو أرقام أو - أو _`, `Item ${name}: id must be English letters, numbers, - or _`));
+    ok(!ids.has(str(it.id)), tx(`الصنف ${name}: الكود مكرر`, `Item ${name}: duplicate id`));
+    ids.add(str(it.id));
+    ok(str(it.ar), tx(`الصنف ${n + 1}: اكتب الاسم بالعربي`, `Item ${n + 1}: Arabic name missing`));
+    ok(cids.has(str(it.cat)), tx(`الصنف ${name}: اختار القسم`, `Item ${name}: pick a category`));
+    ok(it.price !== "" && Number.isFinite(Number(it.price)) && Number(it.price) >= 0, tx(`الصنف ${name}: السعر لازم يكون رقم`, `Item ${name}: price must be a number`));
+    ok(!str(it.img) || /^https:\/\//.test(str(it.img)), tx(`الصنف ${name}: رابط الصورة لازم يبدأ بـ https://`, `Item ${name}: image link must start with https://`));
+    [["sizes", tx("المقاسات", "sizes")], ["addons", tx("الإضافات", "add-ons")]].forEach(([k, lbl]) => {
+      (it[k] || []).forEach(o => {
+        ok(str(o.ar) || str(o.en), tx(`الصنف ${name}: سطر ${lbl} فاضي`, `Item ${name}: empty ${lbl} row`));
+        ok(o.price !== "" && Number.isFinite(Number(o.price)), tx(`الصنف ${name}: سعر ${lbl} لازم يكون رقم`, `Item ${name}: ${lbl} price must be a number`));
+      });
+    });
+  });
+  return e;
+}
+function showErrs(list) {
+  const box = $("#errs");
+  box.hidden = !list.length;
+  box.innerHTML = list.length ? `<ul>${list.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : "";
+}
+function setStatus(m, bad) { const s = $("#status"); s.textContent = m; s.style.color = bad ? "var(--bad)" : ""; }
+function saveDraft() {
+  try { localStorage.setItem(KEY, JSON.stringify(S.draft)); } catch (e) { /* storage blocked: the draft lives only on this screen */ }
+}
+
+/* ---------- rendering ---------- */
+const fld = (label, p, type, extra) => `<label class="f"><span>${esc(label)}</span><input data-p="${p}" type="${type || "text"}" value="${esc(getPath(S.draft, p))}" ${extra || ""}></label>`;
+function renderInfo() {
+  const d = S.draft;
+  $("#secInfo").innerHTML = `<h2>${tx("معلومات الكافيه", "Cafe info")}</h2>
+    <p class="hint">${tx("الاسم والعنوان وساعات الشغل اللي بيشوفها العميل.", "Name, address and hours the customer sees.")}</p>
+    <div class="grid2">${fld(tx("الاسم بالعربي", "Name (Arabic)"), "name")}${fld(tx("الاسم بالإنجليزي", "Name (English)"), "nameEn")}</div>
+    ${fld(tx("حروف اللوجو", "Logo letters"), "logoText", "text", 'maxlength="4"')}
+    ${fld(tx("رقم الواتساب (مع كود الدولة، أرقام بس)", "WhatsApp number (with country code, digits only)"), "whatsapp", "tel", 'inputmode="numeric"')}
+    <div class="grid2">${fld(tx("عدد الترابيزات", "Number of tables"), "tables", "number", 'inputmode="numeric" min="1" data-n')}
+      ${fld(tx("سعر التوصيل", "Delivery fee"), "deliveryFee", "number", 'inputmode="decimal" min="0" data-n')}</div>
+    <div class="grid2">${fld(tx("العملة بالعربي", "Currency (Arabic)"), "currency.ar")}${fld(tx("العملة بالإنجليزي", "Currency (English)"), "currency.en")}</div>
+    <div class="grid2">${fld(tx("مواعيد الشغل بالعربي", "Hours (Arabic)"), "hours.ar")}${fld(tx("مواعيد الشغل بالإنجليزي", "Hours (English)"), "hours.en")}</div>
+    <div class="grid2">${fld(tx("العنوان بالعربي", "Address (Arabic)"), "address.ar")}${fld(tx("العنوان بالإنجليزي", "Address (English)"), "address.en")}</div>
+    <div class="grid2">${fld("Instagram", "social.instagram", "url", 'placeholder="https://"')}${fld("Facebook", "social.facebook", "url", 'placeholder="https://"')}</div>
+    <label class="check"><input type="checkbox" data-p="demoBanner" ${d.demoBanner ? "checked" : ""}><span>${tx("أظهر بانر التجربة (للمعاينة بس، اطفيه قبل ما تسلّم)", "Show the trial banner (preview only, turn it off before handing over)")}</span></label>`;
+}
+function renderColors() {
+  const d = S.draft;
+  const row = (label, p) => `<div class="f"><span>${esc(label)}</span><div class="colorRow">
+    <input type="color" data-p="${p}" value="${HEXC.test(getPath(d, p)) ? getPath(d, p) : "#000000"}" aria-label="${esc(label)}">
+    <input type="text" data-p="${p}" data-hex="1" value="${esc(getPath(d, p))}" dir="ltr" maxlength="7"></div></div>`;
+  $("#secColors").innerHTML = `<h2>${tx("الألوان", "Colours")}</h2>
+    <p class="hint">${tx("لون الزرار الرئيسي ولون القهوة الغامق في الهيدر. الشكل لازم يكون #rrggbb.", "Main button colour and the dark header colour.")}</p>
+    ${row(tx("لون الزرار الرئيسي", "Main colour"), "brand.accent")}
+    ${row(tx("لون الهيدر", "Header colour"), "brand.roast")}`;
+}
+function renderServices() {
+  const d = S.draft, t = (a, e) => tx(a, e);
+  const line = (k, label) => `<div class="svcrow"><span>${esc(label)}</span><label class="check" style="margin:0"><input type="checkbox" data-p="services.${k}.on" ${d.services[k].on ? "checked" : ""}><span>${t("شغّال", "On")}</span></label></div>`;
+  $("#secServices").innerHTML = `<h2>${t("أزرار الخدمة والـ«ضيف معاه»", "Table service and upsell")}</h2>
+    <p class="hint">${t("أزرار الخدمة بتظهر للعميل اللي قاعد على ترابيزة (من لينك فيه رقم الترابيزة). كل زرار بيفتح واتساب برسالة جاهزة.", "Service buttons show for customers at a table (a link with a table number). Each opens WhatsApp with a ready message.")}</p>
+    ${line("waiter", t("نادي الويتر", "Call waiter"))}
+    ${line("water", t("محتاج مياه", "Need water"))}
+    ${line("card", t("محتاج كارت", "Need card machine"))}
+    ${line("bill", t("اطلب الحساب", "Ask for the bill"))}
+    <div class="f"><span>${t("طرق الدفع اللي تظهر مع اطلب الحساب", "Payment choices shown with the bill button")}</span>
+      <div class="paysel">${PAYS.map(p => `<label><input type="checkbox" data-payopt="${p}" ${d.services.bill.pay.includes(p) ? "checked" : ""}><span>${esc({ cash: t("كاش", "Cash"), card: t("كارت", "Card"), wallet: t("محفظة", "Wallet") }[p])}</span></label>`).join("")}</div></div>
+    <label class="check"><input type="checkbox" data-p="services.onlyAtTable" ${d.services.onlyAtTable ? "checked" : ""}><span>${t("أظهر الأزرار للترابيزات بس (من لينك فيه رقم الترابيزة)", "Show buttons only at a table (link with a table number)")}</span></label>
+    <div class="grid2">${fld(t("انتظار بعد كل ضغطة (ثانية)", "Wait after each tap (seconds)"), "services.cooldownSec", "number", 'min="0" data-n')}
+      ${fld(t("أقصى عدد اقتراحات «ضيف معاه»", "Max suggestions in the cart"), "upsell.max", "number", 'min="1" max="6" data-n')}</div>`;
+}
+function renderCats() {
+  const t = tx;
+  $("#secCats").innerHTML = `<h2>${t("الأقسام", "Categories")}</h2>
+    <p class="hint">${t("الكود بيتكتب بحروف إنجليزي. الأصناف بتتربط بالقسم عن طريق الكود.", "The id is written in English letters. Items link to a category by its id.")}</p>
+    ${S.draft.categories.map((c, i) => `<div class="catrow cat">
+      <label class="f"><span>${t("الكود", "Id")}</span><input data-cat="${i}" data-f="id" value="${esc(c.id)}" dir="ltr"></label>
+      <label class="f"><span>${t("عربي", "Arabic")}</span><input data-cat="${i}" data-f="ar" value="${esc(c.ar)}"></label>
+      <label class="f"><span>${t("إنجليزي", "English")}</span><input data-cat="${i}" data-f="en" value="${esc(c.en)}"></label>
+      <button class="btn small danger" type="button" data-act="del-cat" data-i="${i}" style="grid-column:1/-1;justify-self:start">${t("امسح القسم", "Delete category")}</button>
+    </div>`).join("")}
+    <div class="bar" style="margin-top:8px"><button class="btn" type="button" data-act="add-cat">${t("+ قسم جديد", "+ New category")}</button></div>`;
+}
+function optEditor(i, kind, rows) {
+  const t = tx;
+  const head = kind === "sizes" ? t("المقاسات (اختيار واحد)", "Sizes (pick one)") : t("الإضافات (ممكن أكتر من واحدة)", "Add-ons (any number)");
+  return `<div class="sub"><h3>${head}</h3>
+    ${rows.map((o, j) => `<div class="optrow">
+      <input data-it="${i}" data-opt="${kind}" data-j="${j}" data-f="ar" value="${esc(o.ar)}" placeholder="${t("عربي", "Arabic")}">
+      <input data-it="${i}" data-opt="${kind}" data-j="${j}" data-f="en" value="${esc(o.en)}" placeholder="English" dir="ltr">
+      <input data-it="${i}" data-opt="${kind}" data-j="${j}" data-f="price" type="number" inputmode="decimal" value="${esc(o.price)}" aria-label="${t("السعر", "Price")}">
+      <button class="btn small danger" type="button" data-act="rm-opt" data-i="${i}" data-opt="${kind}" data-j="${j}" aria-label="${t("امسح", "Delete")}">×</button>
+    </div>`).join("")}
+    <div class="bar" style="margin-top:6px"><button class="btn small" type="button" data-act="add-opt" data-i="${i}" data-opt="${kind}">${kind === "sizes" ? t("+ مقاس", "+ Size") : t("+ إضافة", "+ Add-on")}</button></div></div>`;
+}
+function itemHTML(it, i) {
+  const t = tx, d = S.draft;
+  const catOpts = d.categories.map(c => `<option value="${esc(c.id)}" ${c.id === it.cat ? "selected" : ""}>${esc(c.ar || c.id)}</option>`).join("");
+  const others = d.items.map((o, k) => ({ o, k })).filter(x => x.k !== i);
+  const pairs = others.length ? `<div class="sub"><h3>${t("ضيف معاه (الأصناف اللي تظهر مع الصنف ده)", "Pairs with (items suggested with this one)")}</h3>
+    <div class="chips">${others.map(({ o }) => `<button type="button" class="chip" data-pair="${esc(o.id)}" data-i="${i}" aria-pressed="${(it.pairsWith || []).includes(o.id)}">${esc(o.ar || o.id)}</button>`).join("")}</div></div>` : "";
+  const name = str(it.ar) || str(it.en) || t("صنف جديد", "New item");
+  const tags = (it.soldOut ? `<span class="tag">${t("خلص", "Sold out")}</span>` : "") + (it.popular ? `<span class="tag">${t("الأكثر طلبا", "Popular")}</span>` : "");
+  return `<details class="it" data-idx="${i}" ${S.open.has(i) ? "open" : ""}>
+    <summary><span class="nm">${esc(name)}${tags}</span><span class="pr">${esc(it.price)} ${esc(d.currency[S.lang])}</span></summary>
+    <div class="itbody">
+      <div class="grid2">
+        <label class="f"><span>${t("الكود", "Id")}</span><input data-it="${i}" data-f="id" value="${esc(it.id)}" dir="ltr"></label>
+        <label class="f"><span>${t("القسم", "Category")}</span><select data-it="${i}" data-f="cat">${catOpts}</select></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>${t("الاسم بالعربي", "Name (Arabic)")}</span><input data-it="${i}" data-f="ar" value="${esc(it.ar)}"></label>
+        <label class="f"><span>${t("الاسم بالإنجليزي", "Name (English)")}</span><input data-it="${i}" data-f="en" value="${esc(it.en)}"></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>${t("وصف بالعربي", "Description (Arabic)")}</span><input data-it="${i}" data-f="dAr" value="${esc(it.dAr)}"></label>
+        <label class="f"><span>${t("وصف بالإنجليزي", "Description (English)")}</span><input data-it="${i}" data-f="dEn" value="${esc(it.dEn)}"></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>${t("السعر", "Price")}</span><input data-it="${i}" data-f="price" type="number" inputmode="decimal" min="0" value="${esc(it.price)}"></label>
+        <label class="f"><span>${t("رابط الصورة (https، اختياري)", "Image link (https, optional)")}</span><input data-it="${i}" data-f="img" type="url" value="${esc(it.img)}" dir="ltr" placeholder="https://"></label>
+      </div>
+      <div class="grid2">
+        <label class="check"><input type="checkbox" data-it="${i}" data-f="popular" ${it.popular ? "checked" : ""}><span>${t("الأكثر طلبا", "Popular")}</span></label>
+        <label class="check"><input type="checkbox" data-it="${i}" data-f="soldOut" ${it.soldOut ? "checked" : ""}><span>${t("خلص (مش متاح دلوقتي)", "Sold out")}</span></label>
+      </div>
+      ${optEditor(i, "sizes", it.sizes || [])}
+      ${optEditor(i, "addons", it.addons || [])}
+      ${pairs}
+      <div class="acts">
+        <button class="btn small" type="button" data-act="up-item" data-i="${i}" ${i === 0 ? "disabled" : ""}>${t("فوق", "Up")}</button>
+        <button class="btn small" type="button" data-act="down-item" data-i="${i}" ${i === d.items.length - 1 ? "disabled" : ""}>${t("تحت", "Down")}</button>
+        <button class="btn small" type="button" data-act="dup-item" data-i="${i}">${t("انسخ الصنف", "Duplicate")}</button>
+        <button class="btn small danger" type="button" data-act="del-item" data-i="${i}">${t("امسح الصنف", "Delete item")}</button>
+      </div>
+    </div>
+  </details>`;
+}
+function renderItems() {
+  const q = S.q.trim().toLowerCase();
+  const list = S.draft.items.map((it, i) => ({ it, i }))
+    .filter(({ it }) => !q || [it.ar, it.en, it.id].join(" ").toLowerCase().includes(q));
+  $("#items").innerHTML = list.length ? list.map(({ it, i }) => itemHTML(it, i)).join("")
+    : `<p class="muted">${tx("ما فيش أصناف. اضغط «+ صنف جديد».", "No items yet. Tap “+ New item”.")}</p>`;
+}
+function renderTexts() {
+  const t = tx;
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr";
+  document.title = t("منيو QR لوحة الإدارة", "QR menu admin");
+  $("#langBtn").textContent = t("English", "عربي");
+  $("#themeBtn").textContent = document.documentElement.dataset.mode === "dark" ? t("فاتح", "Light") : t("داكن", "Dark");
+  $("#lockBtn").textContent = t("اقفل", "Lock");
+  $("#previewLink").textContent = t("المعاينة", "Preview");
+  $("#t_top").textContent = t("حفظ المنيو", "Save the menu");
+  $("#t_topHint").textContent = t("التعديلات بتتحفظ على الجهاز ده بس. عشان العملاء يشوفوها لازم تحفظ الملف (menu-config.json) وترفعه على GitHub. الخطوات في README.", "Changes stay on this device. To show customers, save the file (menu-config.json) and upload it to GitHub. Steps are in the README.");
+  $("#exportBtn").textContent = t("احفظ الملف menu-config.json", "Save menu-config.json");
+  $("#importBtn").textContent = t("افتح ملف من جهازي", "Open a file from my device");
+  $("#loadSiteBtn").textContent = t("حمّل الملف اللي على الموقع", "Load the file on the website");
+  $("#resetBtn").textContent = t("رجوع للمنيو الأصلي", "Back to the original menu");
+  $("#t_items").textContent = t("الأصناف", "Items");
+  $("#t_itemsHint").textContent = t("اضغط على الصنف عشان تفتحه وتعدّله. «ضيف معاه» بيظهر للعميل لما يكون الصنف ده في الطلب.", "Tap an item to open and edit it. “Pairs with” shows up for the customer when this item is in the order.");
+  $("#addItemBtn").textContent = t("+ صنف جديد", "+ New item");
+  $("#t_search").textContent = t("دور على صنف", "Search items");
+  $("#jump").innerHTML = [["#secInfo", t("المعلومات", "Info")], ["#secColors", t("الألوان", "Colours")], ["#secServices", t("الخدمة", "Service")], ["#secCats", t("الأقسام", "Categories")], ["#secItems", t("الأصناف", "Items")]]
+    .map(([h, l]) => `<a href="${h}">${l}</a>`).join("");
+}
+function renderAll() {
+  renderTexts();
+  renderInfo(); renderColors(); renderServices(); renderCats(); renderItems();
+  showErrs(S.errs);
+}
+/* light refresh after a change that does not touch the inputs the user is typing in */
+function refreshErrs() { S.errs = check(S.draft); showErrs(S.errs); saveDraft(); }
+
+/* ---------- edits ---------- */
+function readVal(el) {
+  if (el.type === "checkbox") return el.checked;
+  if (el.dataset.n !== undefined) return el.value === "" ? "" : Number(el.value);
+  return el.value;
+}
+document.addEventListener("input", e => onEdit(e, "input"));
+document.addEventListener("change", e => onEdit(e, "change"));
+function onEdit(e, kind) {
+  const el = e.target, d = S.draft;
+  if (!d || !(el instanceof HTMLElement)) return;
+  if (el.id === "q") return;
+  if (el.dataset.p) {
+    const p = el.dataset.p;
+    setPath(d, p, readVal(el));
+    if (el.type === "color") { const hx = $(`input[data-hex][data-p="${p}"]`); if (hx) hx.value = el.value; }
+    if (el.dataset.hex && HEXC.test(el.value)) { const c = $(`input[type="color"][data-p="${p}"]`); if (c) c.value = el.value; }
+    if (p.startsWith("services.") && kind === "change") renderServices();
+    return refreshErrs();
+  }
+  if (el.dataset.payopt) {
+    const p = el.dataset.payopt, pay = d.services.bill.pay.filter(x => x !== p);
+    if (el.checked) pay.push(p);
+    d.services.bill.pay = PAYS.filter(x => pay.includes(x));
+    return refreshErrs();
+  }
+  if (el.dataset.cat !== undefined) {
+    const c = d.categories[+el.dataset.cat], f = el.dataset.f, old = c.id;
+    c[f] = el.value;
+    if (f === "id" && kind === "change" && old !== c.id) {
+      d.items.forEach(x => { if (x.cat === old) x.cat = c.id; });
+      renderCats(); renderItems();
+    }
+    return refreshErrs();
+  }
+  if (el.dataset.opt !== undefined) {
+    const row = d.items[+el.dataset.it][el.dataset.opt][+el.dataset.j];
+    row[el.dataset.f] = el.dataset.f === "price" ? readVal(el) : el.value;
+    return refreshErrs();
+  }
+  if (el.dataset.it !== undefined && el.dataset.f) {
+    const i = +el.dataset.it, it = d.items[i], f = el.dataset.f;
+    const v = readVal(el);
+    if (f === "id" && kind === "change" && it.id !== v) {
+      const old = it.id;
+      d.items.forEach(x => { x.pairsWith = (x.pairsWith || []).map(p => (p === old ? v : p)); });
+      it.id = v; renderItems();
+    } else it[f] = v;
+    if (f === "price" && v === "") { /* empty while typing: validation will ask for a number */ }
+    if (["ar", "en", "price", "soldOut", "popular"].includes(f) && kind === "change") {
+      const sum = el.closest(".it") && el.closest(".it").querySelector("summary");
+      if (sum) sum.outerHTML = itemHTML(it, i).match(/<summary>[\s\S]*?<\/summary>/)[0];
+    }
+    return refreshErrs();
+  }
+}
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("it")) return;
+  const i = +d.dataset.idx;
+  if (d.open) S.open.add(i); else S.open.delete(i);
+}, true);
+
+document.addEventListener("click", e => {
+  const d = S.draft;
+  const pair = e.target.closest("[data-pair]");
+  if (pair) {
+    const it = d.items[+pair.dataset.i], id = pair.dataset.pair, list = it.pairsWith || [];
+    it.pairsWith = list.includes(id) ? list.filter(x => x !== id) : list.concat(id);
+    pair.setAttribute("aria-pressed", String(it.pairsWith.includes(id)));
+    return refreshErrs();
+  }
+  const b = e.target.closest("[data-act]");
+  if (!b || !d) return;
+  const act = b.dataset.act, i = +b.dataset.i;
+  if (act === "add-item") {
+    const id = "item" + Date.now().toString(36).slice(-5);
+    d.items.push({ id, cat: d.categories[0] ? d.categories[0].id : "", ar: "", en: "", dAr: "", dEn: "", price: 0, img: "", popular: false, soldOut: false, pairsWith: [], sizes: [], addons: [] });
+    S.open = new Set([d.items.length - 1]); renderItems(); refreshErrs();
+    const el = document.querySelector(`details.it[data-idx="${d.items.length - 1}"]`);
+    if (el) el.scrollIntoView({ block: "center" });
+    return;
+  }
+  if (act === "dup-item") {
+    const c = clone(d.items[i]); c.id = (c.id || "item") + "-2"; c.ar = c.ar ? c.ar + " (نسخة)" : c.ar;
+    c.pairsWith = [];
+    d.items.splice(i + 1, 0, c); S.open = new Set([i + 1]); renderItems(); return refreshErrs();
+  }
+  if (act === "del-item") {
+    if (!confirm(tx("تمسح الصنف ده؟", "Delete this item?"))) return;
+    const id = d.items[i].id;
+    d.items.splice(i, 1);
+    d.items.forEach(x => { x.pairsWith = (x.pairsWith || []).filter(p => p !== id); });
+    S.open = new Set(); renderItems(); return refreshErrs();
+  }
+  if (act === "up-item" || act === "down-item") {
+    const j = act === "up-item" ? i - 1 : i + 1;
+    if (j < 0 || j >= d.items.length) return;
+    [d.items[i], d.items[j]] = [d.items[j], d.items[i]];
+    S.open = new Set(); renderItems(); return refreshErrs();
+  }
+  if (act === "add-cat") {
+    d.categories.push({ id: "cat" + (d.categories.length + 1), ar: "", en: "" });
+    renderCats(); renderItems(); return refreshErrs();
+  }
+  if (act === "del-cat") {
+    if (!confirm(tx("تمسح القسم ده؟ الأصناف اللي فيه هتحتاج قسم تاني.", "Delete this category? Its items will need another category."))) return;
+    d.categories.splice(i, 1);
+    renderCats(); renderItems(); return refreshErrs();
+  }
+  if (act === "add-opt") {
+    d.items[i][b.dataset.opt].push({ ar: "", en: "", price: 0 });
+    renderItems(); return refreshErrs();
+  }
+  if (act === "rm-opt") {
+    d.items[i][b.dataset.opt].splice(+b.dataset.j, 1);
+    renderItems(); return refreshErrs();
+  }
+});
+
+/* ---------- top buttons ---------- */
+$("#exportBtn").addEventListener("click", () => {
+  const errs = check(S.draft);
+  S.errs = errs; showErrs(errs);
+  if (errs.length) { setStatus(tx("صلّح الأخطاء اللي فوق الأول، وبعدين احفظ الملف.", "Fix the errors above first, then save."), true); return; }
+  const text = JSON.stringify(toConfig(S.draft), null, 2) + "\n";
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = "menu-config.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  setStatus(tx("الملف اتحفظ عندك. ارفعه على GitHub جنب index.html (اقرا README).", "File saved. Upload it to GitHub next to index.html (see README)."));
+});
+$("#importBtn").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    S.draft = fromFile(JSON.parse(await f.text()));
+    S.open = new Set(); saveDraft(); renderAll();
+    setStatus(tx("الملف اتفتح. راجع الأصناف وبعدين احفظه.", "File opened. Check the items, then save it."));
+  } catch (err) { setStatus(tx("الملف ده مش menu-config.json صح.", "This is not a valid menu-config.json."), true); }
+});
+$("#loadSiteBtn").addEventListener("click", async () => {
+  if (!/^https?:$/.test(location.protocol)) { setStatus(tx("الزرار ده بيشتغل لما الصفحة تكون على الموقع (GitHub Pages).", "This works when the page is on the website (GitHub Pages)."), true); return; }
+  try {
+    const res = await fetch("menu-config.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("status");
+    S.draft = fromFile(await res.json()); S.open = new Set(); saveDraft(); renderAll();
+    setStatus(tx("الملف اللي على الموقع اتحمّل.", "The file on the website is loaded."));
+  } catch (err) { setStatus(tx("ملقتش menu-config.json على الموقع.", "Could not find menu-config.json on the website."), true); }
+});
+$("#resetBtn").addEventListener("click", () => {
+  if (!confirm(tx("ترجع للمنيو الأصلي؟ التعديلات اللي على الجهاز دي هتتمسح.", "Go back to the original menu? Your unsaved edits here will be lost."))) return;
+  S.draft = clone(DEFAULT); S.open = new Set(); saveDraft(); renderAll();
+  setStatus(tx("رجعنا للمنيو الأصلي.", "Back to the original menu."));
+});
+$("#q").addEventListener("input", e => { S.q = e.target.value; renderItems(); });
+$("#langBtn").addEventListener("click", () => { S.lang = S.lang === "ar" ? "en" : "ar"; renderAll(); });
+$("#themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.mode !== "dark";
+  document.documentElement.dataset.mode = dark ? "dark" : "light";
+  renderTexts();
+});
+$("#lockBtn").addEventListener("click", () => { try { sessionStorage.removeItem(OK_KEY); } catch (e) { /* ignore */ } showGate(); });
+
+/* ---------- PIN gate: a convenience, not security ---------- */
+function showGate() {
+  const t = tx, has = !!localStorage.getItem(PIN_KEY);
+  S.gateMode = has ? "enter" : "set";
+  $("#app").hidden = true; $("#lockBtn").hidden = true;
+  $("#gate").hidden = false;
+  $("#gateTitle").textContent = has ? t("لوحة الإدارة", "Admin") : t("اختار رقم سري", "Choose a PIN");
+  $("#gateTxt").textContent = has ? t("اكتب الرقم السري عشان تفتح المنيو.", "Enter the PIN to open the menu.")
+    : t("اختار رقم سري من 4 أرقام أو أكتر. هيتحفظ على الجهاز ده.", "Pick a PIN of 4 digits or more. It is saved on this device.");
+  $("#pinLbl").textContent = t("الرقم السري", "PIN");
+  $("#gateBtn").textContent = has ? t("دخول", "Enter") : t("احفظ الرقم", "Save PIN");
+  $("#pinReset").hidden = !has;
+  $("#pinReset").textContent = t("نسيت الرقم؟ امسح الرقم وابدأ من جديد", "Forgot it? Clear the PIN and start again");
+  $("#gateNote").textContent = t("الرقم ده بيمنع الفضول بس، مش أمان حقيقي. أي حد يفتح الصفحة يقدر يشوف المنيو. ما تحطش فيها أي بيانات سرية.", "This PIN only stops casual visits. It is not real security. Anyone who opens the page can see the menu. Do not keep secret data here.");
+  $("#gateErr").textContent = "";
+  $("#pin").value = "";
+  setTimeout(() => $("#pin").focus(), 50);
+}
+function unlock() {
+  try { sessionStorage.setItem(OK_KEY, "1"); } catch (e) { /* ignore */ }
+  $("#gate").hidden = true; $("#app").hidden = false; $("#lockBtn").hidden = false;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { d = null; }
+  S.draft = d && d.items ? fromFile(d) : clone(DEFAULT);
+  S.errs = check(S.draft);
+  renderAll();
+}
+$("#gateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#pin").value, t = tx;
+  if (S.gateMode === "set") {
+    if (v.length < 4) { $("#gateErr").textContent = t("الرقم لازم يكون 4 أرقام أو أكتر.", "Use at least 4 characters."); return; }
+    try { localStorage.setItem(PIN_KEY, pinHash(v)); } catch (err) { /* storage blocked */ }
+    return unlock();
+  }
+  if (pinHash(v) !== localStorage.getItem(PIN_KEY)) { $("#gateErr").textContent = t("الرقم غلط.", "Wrong PIN."); return; }
+  unlock();
+});
+$("#pinReset").addEventListener("click", () => {
+  if (!confirm(tx("تمسح الرقم السري؟ المنيو اللي على الجهاز هيفضل زي ما هو.", "Clear the PIN? The menu saved on this device stays as it is."))) return;
+  try { localStorage.removeItem(PIN_KEY); } catch (e) { /* ignore */ }
+  showGate();
+});
+
+/* start */
+(function start() {
+  const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.mode = dark ? "dark" : "light";
+  let ok = false;
+  try { ok = sessionStorage.getItem(OK_KEY) === "1"; } catch (e) { ok = false; }
+  if (ok && localStorage.getItem(PIN_KEY)) unlock(); else showGate();
+})();
+</script>
+</body>
+</html>

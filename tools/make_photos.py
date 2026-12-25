@@ -10,7 +10,7 @@ Default is the centre of the frame.
 """
 import os
 import sys
-from PIL import Image, ImageOps
+from PIL import Image, ImageEnhance, ImageOps
 
 RAW = "/tmp/raw"
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "img")
@@ -20,22 +20,22 @@ QUALITY = 78
 # id -> (source file, focal x, focal y)
 ITEMS = {
     "esp":        ("esp.jpg", 0.50, 0.55),
-    "amer":       ("amer.jpg", 0.50, 0.50),
+    "amer":       ("c37241946.jpg", 0.50, 0.50),
     "cap":        ("cap.jpg", 0.55, 0.45),
-    "latte":      ("latte.jpg", 0.50, 0.50),
+    "latte":      ("d_9740103.jpg", 0.50, 0.50),
     "mocha":      ("mocha.jpg", 0.55, 0.50),
-    "turk":       ("turk.jpg", 0.60, 0.50),
+    "turk":       ("d_41298819.jpg", 0.45, 0.50),
     "karak":      ("karak.jpg", 0.45, 0.60),
-    "mint":       ("mint.jpg", 0.50, 0.55),
+    "mint":       ("d_36157389.jpg", 0.50, 0.45),
     "iced":       ("iced.jpg", 0.50, 0.50),
     "cold":       ("cold.jpg", 0.55, 0.55),
     "lemon":      ("lemon.jpg", 0.50, 0.50),
     "mango":      ("mango.jpg", 0.50, 0.50),
-    "peach":      ("peach.jpg", 0.50, 0.55),
+    "peach":      ("c32791422.jpg", 0.50, 0.50),
     "water":      ("water.jpg", 0.45, 0.50),
     "brownie":    ("brownie.jpg", 0.50, 0.50),
-    "cheesecake": ("cheesecake.jpg", 0.50, 0.55),
-    "basbousa":   ("bas1.jpg", 0.50, 0.50),
+    "cheesecake": ("d_33853813.jpg", 0.50, 0.50),
+    "basbousa":   ("c29012090.jpg", 0.50, 0.50),
     "umali":      ("umali3.jpg", 0.62, 0.74),
     "club":       ("club.jpg", 0.50, 0.50),
     "chsand":     ("chsand2.jpg", 0.50, 0.50),
@@ -44,6 +44,18 @@ ITEMS = {
     "pasta":      ("pasta.jpg", 0.55, 0.50),
     "fries":      ("fries.jpg", 0.50, 0.50),
 }
+
+
+def grade(im):
+    """Gentle warm grade so every shot sits inside the cafe palette (cream / brown / orange)
+    instead of dragging its own saturated colour in.  White tables lose a little blue so they
+    read as warm cream rather than a glowing white block in dark mode."""
+    im = ImageEnhance.Color(im).enhance(0.9)
+    r, g, b = im.split()
+    r = r.point(lambda v: min(255, int(v * 1.045 + 3)))
+    g = g.point(lambda v: min(255, int(v * 1.005)))
+    b = b.point(lambda v: int(v * 0.93))
+    return Image.merge("RGB", (r, g, b))
 
 
 def crop_to(src, fx, fy):
@@ -71,7 +83,7 @@ def main():
         if not os.path.exists(path):
             print("missing source", item, path)
             continue
-        img = crop_to(path, fx, fy)
+        img = grade(crop_to(path, fx, fy))
         dest = os.path.join(OUT, item + ".webp")
         img.save(dest, "WEBP", quality=QUALITY, method=6)
         size = os.path.getsize(dest)
